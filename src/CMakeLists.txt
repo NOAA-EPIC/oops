@@ -133,7 +133,6 @@ oops/base/LinearVariableChangeParametersBase.h
 oops/base/Localization.h
 oops/base/Model.h
 oops/base/ModelSpaceCovarianceBase.h
-oops/base/ModelSpaceCovarianceParametersBase.h
 oops/base/MultiplicativeInflation.h
 oops/base/NormBase.h
 oops/base/ObsAuxControls.h
@@ -171,7 +170,6 @@ oops/base/PostProcessor.h
 oops/base/PostProcessorTLAD.h
 oops/base/PostTimer.cc
 oops/base/PostTimer.h
-oops/base/PostTimerParameters.h
 oops/base/RTPP.h
 oops/base/RTPS.h
 oops/base/SamplingMethodSelector.h
