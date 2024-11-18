@@ -90,26 +90,6 @@ class LocalEnsembleDADriverParameters : public Parameters {
                   false, this};
 };
 
-/// \brief Options controlling output and observer for LocalEnsembleDA application.
-class LocalEnsembleInlineParameters : public Parameters {
-  OOPS_CONCRETE_PARAMETERS(LocalEnsembleInlineParameters, Parameters)
- public:
-  Parameter<bool> runForecast{"Run Forecast",
-                  "controls whether or not a forecast is run before computing H(x)", false, this};
-  Parameter<int> batch{"forecast batch size",
-                  "the number of ensemble members to run at a given time", 1, this};
-  Parameter<std::string> pattern{"output file pattern",
-                  "pattern in obsdataout.engine.obsfile to be replaced", "%ensmem%", this};
-  Parameter<int> zpad{"zero padding",
-                  "number of zeros to add in front of member number", 1, this};
-  Parameter<bool> hofXOnly{"Compute HofX Only",
-                  "stop after computing HofX and write out files", false, this};
-  /// Parameters containing a list of YAML files for each ensemble member to be processed.
-  std::vector<std::string> defaultFiles = {"empty"};
-  Parameter<std::vector<std::string>> files{"Forecast configuration",
-                 "list of yaml files with forecast configurations", defaultFiles, this};
-};
-// -----------------------------------------------------------------------------
 // -----------------------------------------------------------------------------
 /// \brief Top-level options taken by the LocalEnsembleDA application.
 template <typename MODEL>
@@ -137,16 +117,14 @@ class LocalEnsembleDAParameters : public ApplicationParameters {
   Parameter<LocalEnsembleDADriverParameters> driver{"driver",
           "options controlling output and observer runs", {}, this};
 
-//  OptionalParameter<LocalEnsembleInlineParameters> inlineParams{"inline parameters",
-//          "inline", this};
-
-  Parameter<LocalEnsembleInlineParameters> inlineParams{"inline parameters", {}, this};
-
   RequiredParameter<eckit::LocalConfiguration> background{"background",
           "ensemble of backgrounds", this};
 
   OptionalParameter<Variables> incvars{"increment variables",
           "analysis increment variables", this};
+
+  OptionalParameter<eckit::LocalConfiguration> inlineVars{"inline parameters",
+          "parameters for running inline forecasts", this};
 
   Parameter<bool> runInline{"Run Inline",
           "Inline", false, this};
@@ -509,20 +487,20 @@ template <typename MODEL, typename OBS> class LocalEnsembleDA : public Applicati
 
     // Get the MPI partition
 
-    LocalEnsembleInlineParameters inlineParams = params.inlineParams;
-    const bool HofXOnly = inlineParams.hofXOnly.value();
-    const bool runForecast = inlineParams.runForecast.value();
-    const std::vector<std::string> &files = inlineParams.files.value();
-    const int batchSize = inlineParams.batch.value();
-    const int zpad = inlineParams.zpad.value();
-    const std::string pattern = inlineParams.pattern.value();
+    eckit::LocalConfiguration inlineParams = fullConfig.getSubConfiguration("inline parameters");
+    const bool HofXOnly = inlineParams.getBool("Compute HofX Only");
+    const bool runForecast = inlineParams.getBool("Run Forecast");
+    const std::vector<std::string> &files = inlineParams.getStringVector("Forecast configuration");
+    const int batchSize = inlineParams.getInt("forecast batch size");
+    const int zpad = inlineParams.getInt("zero padding");
+    const std::string pattern = inlineParams.getString("output file pattern");
 
     const int nmembers = files.size();
     const int ntasks = this->getComm().size();
     const int mytask = this->getComm().rank();  // global rank
     const int tasks_per_member = ntasks / nmembers;
     // divide by blocks of tasks_per_member
-     int mymember = mytask / tasks_per_member + 1;
+    int mymember = mytask / tasks_per_member + 1;
 
     eckit::LocalConfiguration subconfig = fullConfig.getSubConfiguration("geometry");
     // the layout here needs to be nmembers * the layout for the forecast geometry
