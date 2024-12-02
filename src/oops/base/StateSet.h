@@ -138,11 +138,6 @@ StateSet<MODEL>::StateSet(const std::vector<StateSet> & other, const int & ensNu
 {
   Log::trace() << "StateSet::StateSet other ctr starting" << std::endl;
   if (ensNum > 0) {
-/*
-    std::unique_ptr<State_> data;
-    data = std::unique_ptr<State_>( new State_((other[ensNum])[0]));
-    this->dataset().emplace_back(std::move(data));
-*/
     this->dataset().emplace_back(std::move(std::unique_ptr<State_>
          ( new State_((other[ensNum])[0]))));
   }

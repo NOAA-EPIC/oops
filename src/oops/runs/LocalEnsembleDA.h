@@ -489,7 +489,6 @@ template <typename MODEL, typename OBS> class LocalEnsembleDA : public Applicati
 
     eckit::LocalConfiguration inlineParams = fullConfig.getSubConfiguration("inline parameters");
     const bool HofXOnly = inlineParams.getBool("Compute HofX Only");
-    const bool runForecast = inlineParams.getBool("Run Forecast");
     const std::vector<std::string> &files = inlineParams.getStringVector("Forecast configuration");
     const int batchSize = inlineParams.getInt("forecast batch size");
     const int zpad = inlineParams.getInt("zero padding");
@@ -558,34 +557,26 @@ template <typename MODEL, typename OBS> class LocalEnsembleDA : public Applicati
     oops::mpi::world().barrier();
 
     std::unique_ptr<StateSet_> ens_SS;
-    if ( runForecast ) {
-      eckit::LocalConfiguration initialCondition =
+    eckit::LocalConfiguration initialCondition =
             memberConf.getSubConfiguration("initial condition");
-      PostProcessor<State_> post;  // Create the post processor where StateSet will be stored
-      StateSetSaver<MODEL> *saver_ =
+    PostProcessor<State_> post;  // Create the post processor where StateSet will be stored
+    StateSetSaver<MODEL> *saver_ =
         new StateSetSaver<MODEL>(memberConf, FCgeometry, times, oops::mpi::myself(),
                     ens, patchMember);
-      post.enrollProcessor(saver_);
+    post.enrollProcessor(saver_);
   //  Each member uses a different configuration:
-      for (int m = 1; m <=nmembers; m++) {
-         if ( m == mymember ) {
-           Log::info() << "running on mymember = " << mymember  << " " << mytask << std::endl;
-           executeForecast(FCgeometry, memberConf, validate, post);
-           Log::info() << "Done with ens execute\n";
-         }
-         if ( batchSize > 0 ) {  // don't divide by zero
-           if (m % batchSize == 0) oops::mpi::world().barrier();
-         }
+    for (int m = 1; m <=nmembers; m++) {
+      if ( m == mymember ) {
+         Log::info() << "running on mymember = " << mymember  << " " << mytask << std::endl;
+         executeForecast(FCgeometry, memberConf, validate, post);
+         Log::info() << "Done with ens execute\n";
        }
-       oops::mpi::world().barrier();
-       ens_SS = std::move(saver_->getStateSet());
-    } else {  // read in the states
-      Log::info() << "creating new stateset " << std::endl;
-      std::vector<eckit::LocalConfiguration> membersConfig;
-      eckit::LocalConfiguration background = params.background;
-      ens_SS = std::unique_ptr<StateSet_>(new StateSet_(FCgeometry, background,
-                  oops::mpi::myself(), patchMember));
-    }
+       if ( batchSize > 0 ) {  // don't divide by zero
+         if (m % batchSize == 0) oops::mpi::world().barrier();
+       }
+     }
+     oops::mpi::world().barrier();
+     ens_SS = std::move(saver_->getStateSet());
 
     // just finished the forecast on FCgeometry that has N times bigger patches than global DAgeom
     // Pull the values from the local FCgeometry and put them into DAgeom
