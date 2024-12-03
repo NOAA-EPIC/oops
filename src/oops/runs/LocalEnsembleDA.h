@@ -182,7 +182,6 @@ template <typename MODEL, typename OBS> class LocalEnsembleDA : public Applicati
   typedef StateEnsemble4D<MODEL>           StateEnsemble4D_;
   typedef typename Increment<MODEL>::WriteParameters_ IncrementWriteParameters_;
   typedef LocalEnsembleDAParameters<MODEL> LocalEnsembleDAParameters_;
-  typedef ForecastAppParameters<MODEL> ForecastAppParameters_;
 
  public:
 // -----------------------------------------------------------------------------
@@ -526,20 +525,18 @@ template <typename MODEL, typename OBS> class LocalEnsembleDA : public Applicati
     //  Each member uses a different configuration:
     eckit::PathName confPath = files[mymember-1];
     eckit::YAMLConfiguration memberConf(confPath);
-    ForecastAppParameters_ fcstparams;
-    fcstparams.validate(memberConf);
-    fcstparams.deserialize(memberConf);
+    eckit::LocalConfiguration fcstparams = eckit::LocalConfiguration(memberConf);
 
-    const Geometry_ FCgeometry(fcstparams.fcstConf.geometry, commMember);
+    const Geometry_ FCgeometry(fcstparams.getSubConfiguration("geometry"), commMember);
     Log::info() << "done with geometry" << std::endl;
 
     //  Setup times
     Log::info() << "setting up times" << std::endl;
-    eckit::LocalConfiguration model = fcstparams.fcstConf.model;
+    eckit::LocalConfiguration model = fcstparams.getSubConfiguration("model");
     const util::Duration tstep(model.getString("tstep"));
-    eckit::LocalConfiguration ic = fcstparams.fcstConf.initialCondition;
+    eckit::LocalConfiguration ic = fcstparams.getSubConfiguration("initial condition");
     const util::DateTime bgndate(ic.getString("datetime"));
-    const util::Duration fclength = fcstparams.fcstConf.forecastLength;
+    const util::Duration fclength(fcstparams.getString("forecast length"));
     const util::DateTime enddate(bgndate + fclength);
     std::vector<util::DateTime> times;
     const Variables vars(ic, "state variables");
@@ -556,8 +553,6 @@ template <typename MODEL, typename OBS> class LocalEnsembleDA : public Applicati
     oops::mpi::world().barrier();
 
     std::unique_ptr<StateSet_> ens_SS;
-    eckit::LocalConfiguration initialCondition =
-            memberConf.getSubConfiguration("initial condition");
     PostProcessor<State_> post;  // Create the post processor where StateSet will be stored
     StateSetSaver<MODEL> *saver_ =
         new StateSetSaver<MODEL>(memberConf, FCgeometry, times, oops::mpi::myself(),
@@ -696,22 +691,17 @@ template <typename MODEL, typename OBS> class LocalEnsembleDA : public Applicati
   void executeForecast(const Geometry_ & geometry,
       const eckit::Configuration & fullConfig,
       bool validate, PostProcessor<State_> & post) const {
-//  Deserialize parameters
-    ForecastAppParameters_ params;
-    if (validate) params.validate(fullConfig);
-    params.deserialize(fullConfig);
-
 //  Setup Model
     Log::info() << "Forecast:setting up model" << std::endl;
     const Model_ model(geometry, eckit::LocalConfiguration(fullConfig, "model"));
 
 //  Setup initial state
-    State_ xx(geometry, params.fcstConf.initialCondition);
+    State_ xx(geometry, fullConfig.getSubConfiguration("initial condition"));
 
 //  Setup augmented state
-    const ModelAux_ moderr(geometry, params.fcstConf.modelAuxControl);
+    const ModelAux_ moderr(geometry, fullConfig.getSubConfiguration("model aux control"));
 
-    const util::Duration fclength = params.fcstConf.forecastLength;
+    const util::Duration fclength(fullConfig.getString("forecast length"));
     const util::DateTime bgndate(xx.validTime());
     const util::DateTime enddate(bgndate + fclength);
 
