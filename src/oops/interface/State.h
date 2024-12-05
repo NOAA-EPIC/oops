@@ -199,8 +199,9 @@ State<MODEL>::~State() {
 template<typename MODEL>
 void State<MODEL>::transpose(const State_ & FCState, const eckit::mpi::Comm & global,
        const int & mytask, const int & ensNum, const int & transNum) {
-  // The FCState has a distributed set of states. Transpose returns a vector of local
-  // states on a smaller patch of geometry
+  // The FCState has a distributed set of states. Transpose returns the local
+  // state from ensemble number ensNum on a smaller patch of geometry of the
+  // DAState
   Log::trace() << "State<MODEL>::transpose interface starting" << std::endl;
   state_->transpose(FCState, global, mytask, ensNum, transNum);
   Log::trace() << "State<MODEL>::transpose interface done" << std::endl;

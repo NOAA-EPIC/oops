@@ -209,7 +209,7 @@ template <typename MODEL, typename OBS> class LocalEnsembleDA : public Applicati
     // Instantiate ens_xx depending on whether we are running inline or not
     auto ens_xx = [&] {
       if (params.runInline.value() == false) {
-        geometry = std::unique_ptr<Geometry_>(new Geometry_(params.geometry, this->getComm() ));
+        geometry = std::make_unique<Geometry_>(params.geometry, this->getComm());
         auto object = StateEnsemble4D_(*geometry, params.background);
         return object;
       } else {
