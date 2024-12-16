@@ -197,10 +197,9 @@ template <typename MODEL, typename OBS> class LocalEnsembleDA : public Applicati
 
 // -----------------------------------------------------------------------------
 
-  int execute(const eckit::Configuration & fullConfig, bool validate) const override {
+  int execute(const eckit::Configuration & fullConfig) const override {
     // Deserialize parameters
     LocalEnsembleDAParameters_ params;
-    if (validate) params.validate(fullConfig);
     params.deserialize(fullConfig);
 
     std::unique_ptr<Geometry_> geometry;
@@ -688,6 +687,7 @@ template <typename MODEL, typename OBS> class LocalEnsembleDA : public Applicati
   }
 
 // -----------------------------------------------------------------------------
+
   void executeForecast(const Geometry_ & geometry,
       const eckit::Configuration & fullConfig,
       bool validate, PostProcessor<State_> & post) const {
@@ -725,6 +725,7 @@ template <typename MODEL, typename OBS> class LocalEnsembleDA : public Applicati
   }
 
 // -----------------------------------------------------------------------------
+
 };
 
 }  // namespace oops
