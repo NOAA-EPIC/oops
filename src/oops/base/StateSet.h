@@ -54,7 +54,7 @@ class StateSet : public DataSetBase< State<MODEL>, Geometry<MODEL> > {
   StateSet ens_mean() const;
   // Collect distributed states and return a local subset
   std::vector<StateSet> transpose(const eckit::mpi::Comm & global,
-           const Geometry_ & DAgeometry, const int & mytask, const int & ensNum) const;
+           const Geometry_ & DAgeometry, const int & ensNum) const;
   /// Zero
   void zero();
   /// Accumulator
@@ -147,7 +147,7 @@ StateSet<MODEL>::StateSet(const std::vector<StateSet> & other, const int & ensNu
 
 template<typename MODEL>
 std::vector<StateSet<MODEL> > StateSet<MODEL>::transpose(const eckit::mpi::Comm & global,
-           const Geometry_ & DAgeometry, const int & mytask, const int & ensNum) const
+           const Geometry_ & DAgeometry, const int & ensNum) const
 {
 /* This method collects parts of the distributed StateSet and places all ensemble
    member states in a smaller patch (1/N the size of Forecast geometry) of a StateSet 
@@ -172,7 +172,7 @@ std::vector<StateSet<MODEL> > StateSet<MODEL>::transpose(const eckit::mpi::Comm 
   for (size_t jm = 0; jm < this->ens_size(); ++jm) {
     local.emplace_back(StateSet(DAgeometry, this->variables(),
        this->times(), this->commTime(), local_ens, oops::mpi::myself()));
-    local[jm](0, 0).transpose((*this)(0, 0).state(), global, mytask, ensNum, jm);
+    local[jm](0, 0).transpose((*this)(0, 0).state(), global, ensNum, jm);
     local[jm].sync_times();
   }
   return(local);

@@ -63,8 +63,8 @@ class State : public util::Printable,
   /// Assignment operator
   State & operator =(const State &);
 
-  void transpose(const State_ & FCState, const eckit::mpi::Comm & global, const int & mytask,
-       const int & ensNum, const int & transNum);
+  void transpose(const State_ &, const eckit::mpi::Comm &,
+       const int &, const int &);
 
   /// Accessor
   State_ & state() {if (fset_) {fset_->clear();} return *state_;}
@@ -197,13 +197,13 @@ State<MODEL>::~State() {
 // -----------------------------------------------------------------------------
 
 template<typename MODEL>
-void State<MODEL>::transpose(const State_ & FCState, const eckit::mpi::Comm & global,
-       const int & mytask, const int & ensNum, const int & transNum) {
-  // The FCState has a distributed set of states. Transpose returns the local
+void State<MODEL>::transpose(const State_ & DistState, const eckit::mpi::Comm & global,
+       const int & ensNum, const int & transNum) {
+  // The DistState has a distributed set of states. Transpose returns the local
   // state from ensemble number ensNum on a smaller patch of geometry of the
-  // DAState
+  // DAState or GlobalState
   Log::trace() << "State<MODEL>::transpose interface starting" << std::endl;
-  state_->transpose(FCState, global, mytask, ensNum, transNum);
+  state_->transpose(DistState, global, ensNum, transNum);
   Log::trace() << "State<MODEL>::transpose interface done" << std::endl;
 }
 
