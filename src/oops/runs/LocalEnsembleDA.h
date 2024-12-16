@@ -212,7 +212,7 @@ template <typename MODEL, typename OBS> class LocalEnsembleDA : public Applicati
         auto object = StateEnsemble4D_(*geometry, params.background);
         return object;
       } else {
-        std::vector<StateSet_> localVec = localizeEnsembleFC(fullConfig, validate, params,
+        std::vector<StateSet_> localVec = localizeEnsembleFC(fullConfig, params,
             geometry);
         auto object = StateEnsemble4D_(localVec, 0);
         return object;
@@ -467,7 +467,7 @@ template <typename MODEL, typename OBS> class LocalEnsembleDA : public Applicati
 // -----------------------------------------------------------------------------
 
   std::vector<StateSet_> localizeEnsembleFC(const eckit::Configuration & fullConfig,
-          bool validate, LocalEnsembleDAParameters_ & params,
+          LocalEnsembleDAParameters_ & params,
           std::unique_ptr<Geometry_> & DAgeometry) const {
   // This function creates a DA geometry that has the same resolution as the forecast geometry, but
   // is decomposed into patches that are N times smaller than the forecast geometry, where N is the
@@ -561,7 +561,7 @@ template <typename MODEL, typename OBS> class LocalEnsembleDA : public Applicati
     for (int m = 1; m <=nmembers; m++) {
       if ( m == mymember ) {
          Log::info() << "running on mymember = " << mymember  << " " << mytask << std::endl;
-         executeForecast(FCgeometry, memberConf, validate, post);
+         executeForecast(FCgeometry, memberConf, post);
          Log::info() << "Done with ens execute\n";
        }
        if ( batchSize > 0 ) {  // don't divide by zero
@@ -690,7 +690,7 @@ template <typename MODEL, typename OBS> class LocalEnsembleDA : public Applicati
 
   void executeForecast(const Geometry_ & geometry,
       const eckit::Configuration & fullConfig,
-      bool validate, PostProcessor<State_> & post) const {
+      PostProcessor<State_> & post) const {
 //  Setup Model
     Log::info() << "Forecast:setting up model" << std::endl;
     const Model_ model(geometry, eckit::LocalConfiguration(fullConfig, "model"));
@@ -712,20 +712,6 @@ template <typename MODEL, typename OBS> class LocalEnsembleDA : public Applicati
     model.forecast(xx, moderr, fclength, post);
     Log::info() << "Forecast:done running forecast" << std::endl;
   }
-
-// -----------------------------------------------------------------------------
-  void outputSchema(const std::string & outputPath) const override {
-    LocalEnsembleDAParameters_ params;
-    params.outputSchema(outputPath);
-  }
-// -----------------------------------------------------------------------------
-  void validateConfig(const eckit::Configuration & fullConfig) const override {
-    LocalEnsembleDAParameters_ params;
-    params.validate(fullConfig);
-  }
-
-// -----------------------------------------------------------------------------
-
 };
 
 }  // namespace oops
