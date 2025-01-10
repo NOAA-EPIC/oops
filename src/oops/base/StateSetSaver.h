@@ -94,6 +94,7 @@ template <typename MODEL>
 void StateSetSaver<MODEL>::doInitialize(const State_ & x0,
                            const util::DateTime & bgndate,
                            const util::Duration & fcstlen ) {
+  // Don't save the first/initial state, so skip before setting initialized_
   if (!initialized_) {
     Log::trace() << "StateSetSaver::doInitialize start for times_ " << times_[0] << std::endl;
     States_.reset( new StateSet(resol_, x0.variables(), times_, commTime_, ens_, commEns_) );
