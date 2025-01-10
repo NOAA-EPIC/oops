@@ -198,7 +198,7 @@ State<MODEL>::~State() {
 
 template<typename MODEL>
 void State<MODEL>::transpose(const State_ & DistState, const eckit::mpi::Comm & global,
-       const int & ensNum, const int & transNum) {
+       const int ensNum, const int transNum) {
   // The DistState has a distributed set of states. Transpose returns the local
   // state from ensemble number ensNum on a smaller patch of geometry of the
   // DAState or GlobalState
