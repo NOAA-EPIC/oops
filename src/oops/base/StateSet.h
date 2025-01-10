@@ -132,7 +132,7 @@ StateSet<MODEL>::StateSet(const Geometry_ & resol, const StateSet & other)
 // StateSet constructor that populates the StateSet with either one ensemble
 // member or none (ensNum <= 0)
 template<typename MODEL>
-StateSet<MODEL>::StateSet(const std::vector<StateSet> & other, const int & ensNum)
+StateSet<MODEL>::StateSet(const std::vector<StateSet> & other, const int ensNum)
   : DataSetBase<State_, Geometry_>(other[0].times(), other[0].commTime(),
                                    other[0].members(), other[0].commEns())
 {
