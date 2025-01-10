@@ -64,7 +64,7 @@ class State : public util::Printable,
   State & operator =(const State &);
 
   void transpose(const State_ &, const eckit::mpi::Comm &,
-       const int &, const int &);
+       const int, const int);
 
   /// Accessor
   State_ & state() {if (fset_) {fset_->clear();} return *state_;}
