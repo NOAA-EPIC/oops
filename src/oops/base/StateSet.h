@@ -54,7 +54,7 @@ class StateSet : public DataSetBase< State<MODEL>, Geometry<MODEL> > {
   StateSet ens_mean() const;
   // Collect distributed states and return a local subset
   std::vector<StateSet> transpose(const eckit::mpi::Comm & global,
-           const Geometry_ & DAgeometry, const int & ensNum) const;
+           const Geometry_ & DAgeometry, const int ensNum) const;
   /// Zero
   void zero();
   /// Accumulator
