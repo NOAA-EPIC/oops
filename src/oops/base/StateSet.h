@@ -147,7 +147,7 @@ StateSet<MODEL>::StateSet(const std::vector<StateSet> & other, const int ensNum)
 
 template<typename MODEL>
 std::vector<StateSet<MODEL> > StateSet<MODEL>::transpose(const eckit::mpi::Comm & global,
-           const Geometry_ & DAgeometry, const int & ensNum) const
+           const Geometry_ & DAgeometry, const int ensNum) const
 {
 /* This method collects parts of the distributed StateSet and places all ensemble
    member states in a smaller patch (1/N the size of Forecast geometry) of a StateSet 
